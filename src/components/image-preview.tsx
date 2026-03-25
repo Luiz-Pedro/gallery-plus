@@ -13,7 +13,7 @@ interface ImageFilePreviewProps extends ComponentProps<'img'>{
     imageClassName?: string;
 }
 
-export default function ImageFilePreview({className, imageClassName, ...props}:ImageFilePreviewProps){
+export default function ImagePreview({className, imageClassName, ...props}:ImageFilePreviewProps){
     return(
         <div className={imageFilePreviewVariants({className})}>
             <img className={imageVariants({className: imageClassName})} {...props}/>
