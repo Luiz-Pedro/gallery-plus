@@ -9,12 +9,22 @@ import AlbumsListSelectable from "../contexts/albums/components/albums-list-sele
 import useAlbums from "../contexts/albums/hooks/use-albums";
 import usePhoto from "../contexts/photos/hooks/use-photo";
 import type { Photo } from "../contexts/photos/models/photo";
+import { useTransition } from "react";
+import { set } from "react-hook-form";
 
 export default function PagePhotoDetails(){
     const {id} = useParams();
 
-    const {isLoadingPhoto, photo, nextPhotoId, previousPhotoId} = usePhoto(id)
+    const {isLoadingPhoto, photo, nextPhotoId, previousPhotoId, deletePhoto} = usePhoto(id)
     const {albums, isLoadingAlbums} = useAlbums();
+
+    const [isDeletingPhoto, setIsDeletingPhoto] = useTransition();
+
+    function handleDeletePhoto(){
+        setIsDeletingPhoto(async () => {
+            await deletePhoto(photo!.id);
+        });
+    }
 
     if(!isLoadingPhoto && !photo){
         <div>Photo not found.</div>
@@ -39,7 +49,7 @@ export default function PagePhotoDetails(){
                     )}
                 
                     {!isLoadingPhoto ? (
-                        <Button variant="destructive">Delete</Button>
+                        <Button variant="destructive" onClick={handleDeletePhoto} disabled={isDeletingPhoto}>{isDeletingPhoto ? 'Deleting...' : 'Delete'}</Button>
                     ) : (
                         <Skeleton className="w-20 h-10"/>
                     )}

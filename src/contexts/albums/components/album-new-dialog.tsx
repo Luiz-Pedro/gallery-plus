@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import {
   Dialog,
   DialogBody,
@@ -18,6 +18,7 @@ import usePhotos from "../../photos/hooks/use-photos";
 import { useForm } from "react-hook-form";
 import { albumNewFormSchema, type AlbumNewFormSchema } from "../schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
+import useAlbum from "../hooks/use-album";
 
 interface AlbumNewDialogProps {
   trigger: ReactNode;
@@ -36,13 +37,24 @@ export default function AlbumNewDialog({ trigger }: AlbumNewDialogProps) {
   }, [form, modalOpen]);
 
   const { photos, isLoadingPhotos } = usePhotos();
+  const { createAlbum } = useAlbum();
+  const [isCreatingAlbum, setIsCreatingAlbum] = useTransition();
 
   function handleTogglePhoto(selected: boolean, photoId: string) {
-    console.log(selected, photoId);
+    const photosIds = form.getValues("photosIds") || [];
+
+    if(selected) {
+      form.setValue("photosIds", [...photosIds, photoId]);
+    } else {
+      form.setValue("photosIds", photosIds.filter(id => id !== photoId));
+    }
   }
 
   function handleSubmit(payload: AlbumNewFormSchema) {
-    console.log(payload);
+      setIsCreatingAlbum(async () => {
+        await createAlbum(payload);
+        setModalOpen(false);
+      });
   }
 
   return (
@@ -105,9 +117,9 @@ export default function AlbumNewDialog({ trigger }: AlbumNewDialogProps) {
 
           <DialogFooter>
             <DialogClose asChild>
-              <Button variant="secondary">Cancel</Button>
+              <Button variant="secondary" disabled={isCreatingAlbum}>Cancel</Button>
             </DialogClose>
-            <Button type="submit">Create</Button>
+            <Button type="submit" handling={isCreatingAlbum} disabled={isCreatingAlbum}>{isCreatingAlbum ? "Creating..." : "Create"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
